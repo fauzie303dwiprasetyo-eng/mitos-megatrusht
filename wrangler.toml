@@ -6,7 +6,7 @@ assets = { directory = "./public", run_worker_first = ["/api/*"] }
 [[d1_databases]]
 binding = "DB"
 database_name = "mitos-db"
-database_id = 091ea9849173deb46299e00f39cd16db"
+database_id = "091ea9849173deb46299e00f39cd16db"
 
 [vars]
 PTERO_URL = "https://ALAMAT-PANEL-RAEHOST"
