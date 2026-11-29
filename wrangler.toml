@@ -2,10 +2,12 @@ name = "mitos-megatrush"
 main = "src.js"
 compatibility_date = "2025-01-01"
 assets = { directory = "./public", run_worker_first = ["/api/*"] }
+
 [[d1_databases]]
 binding = "DB"
 database_name = "mitos-db"
-database_id = "ISI_SETELAH_CREATE"
+database_id = 091ea9849173deb46299e00f39cd16db"
+
 [vars]
-PTERO_URL = "https://ISI-URL-PANEL-RAEHOST"
-PTERO_SERVER_ID = "ISI-ID-SERVER"
+PTERO_URL = "https://ALAMAT-PANEL-RAEHOST"
+PTERO_SERVER_ID = "c8d89e68-902d-4b9b-be6d-cd9f4f16b1a4"
