@@ -1,0 +1,74 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mitos Megatrush SMP — Server Minecraft Survival</title><meta name="description" content="Daftar member Mitos Megatrush SMP, server Minecraft Bedrock survival dengan komunitas aktif dan event mingguan.">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+.hero{padding:40px 0 60px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.hero img{width:100%;max-width:480px;justify-self:center;filter:drop-shadow(0 0 30px #1769c2aa);animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.hero h1{font-size:clamp(20px,3.4vw,32px);margin:0 0 16px;color:var(--gold);text-shadow:4px 4px 0 var(--ink)}
+.hero p{max-width:46ch;margin:0 0 24px}.hero .btn+.btn{margin-left:10px}
+.ann{background:var(--dragon);color:#fff;text-align:center;padding:8px 14px;font-weight:500;border-bottom:3px solid var(--ink)}
+section{padding:50px 0}h2{font-size:18px;color:var(--gold);margin:0 0 24px;text-shadow:3px 3px 0 var(--ink)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.grid h3{font-size:12px;margin:0 0 8px;color:var(--cyan)}.grid p{margin:0}
+.rank{border-top:8px solid var(--c)}.rank h3{color:var(--c)!important;font-size:14px!important}.price{font:700 22px Rubik;margin:6px 0 10px}
+.rank ul{margin:0;padding-left:18px;font-size:14px}
+form{max-width:620px}.row{display:grid;grid-template-columns:130px 1fr;gap:10px}
+#msg{margin-top:16px;padding:14px;border:3px solid var(--ink);display:none;font-weight:500}.ok{background:var(--ok)}.err{background:var(--dragon)}
+footer{border-top:3px solid var(--ink);padding:30px 0;text-align:center;font-size:14px;background:#04122480}
+footer a{margin:0 8px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}}
+
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#04122a 0 16%,#061a33 16% 32%,#082647 32% 48%,#0a2f5c 48% 64%,#0e3d75 64% 80%,#134f92 80%)}
+.sky:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:32px 32px}
+.sky svg{display:block;width:100%;height:auto;image-rendering:pixelated}
+.st{position:absolute;width:3px;height:3px;background:#eaf7ff}
+.cl{position:absolute;left:-30%;opacity:.14;animation:drift linear infinite}
+@keyframes drift{to{transform:translateX(170vw)}}
+.spr{position:absolute;animation:bob 4s ease-in-out infinite}
+.ground{height:60px;margin-top:50px;border-top:3px solid var(--ink);background:linear-gradient(#5dae3a 0 10px,#3f7d29 10px 16px,transparent 16px),repeating-linear-gradient(90deg,#6a4426 0 8px,#7a5230 8px 16px)}
+.box{background:#0a2f5cee}
+@media(max-width:760px){.spr{opacity:.5}}
+</style></head><body>
+<div class="ann" id="ann" hidden></div>
+<nav><div class="wrap"><span class="px">MITOS MEGATRUSH</span><a href="#fitur">Fitur</a><a href="#rank">Rank</a><a href="#daftar">Daftar</a></div></nav>
+<main class="wrap">
+<div class="hero"><div><h1>Bertahan. Bangun. Berkembang.</h1><p>Mitos Megatrush SMP adalah server Minecraft Bedrock survival. Bangun base, berdagang, hadapi boss, dan jadi legenda bersama komunitas yang aktif.</p><a class="btn" href="#daftar">Daftar sekarang</a><a class="btn blue" href="#fitur">Lihat fitur</a></div><img src="/logo.png" alt="Logo Mitos Megatrush: dua petarung pixel dan naga merah di atas ombak"></div>
+<section id="fitur"><h2>Fitur server</h2><div class="grid">
+<div class="box"><h3>PvP &amp; Boss Raid</h3><p>Lawan boss dan duel pemain lain di arena khusus.</p></div>
+<div class="box"><h3>Economy &amp; Trade</h3><p>Ekonomi antar pemain dengan shop dan auction house.</p></div>
+<div class="box"><h3>Anti Grief</h3><p>Land claim dan proteksi base aktif 24 jam.</p></div>
+<div class="box"><h3>Komunitas aktif</h3><p>Grup WA, event mingguan, dan staff yang responsif.</p></div></div></section>
+<section id="rank"><h2>Rank &amp; harga</h2><p>Member gratis untuk semua pemain. Rank berbayar bisa dipesan lewat admin.</p><div class="grid" id="ranks"></div></section>
+<section id="daftar"><h2>Formulir pendaftaran</h2><form id="f" class="box">
+<label for="nama">Nama asli</label><input id="nama" required maxlength="60" autocomplete="name">
+<label for="gamertag">Gamertag Minecraft (persis seperti di game)</label><input id="gamertag" required maxlength="20">
+<label for="wa">Nomor WhatsApp</label><div class="row"><select id="cc"><option value="62">+62 ID</option><option value="60">+60 MY</option><option value="65">+65 SG</option><option value="63">+63 PH</option><option value="673">+673 BN</option></select><input id="wa" inputmode="numeric" required placeholder="8123456789"></div>
+<label for="umur">Umur</label><input id="umur" type="number" min="5" max="99" required>
+<label for="alasan">Alasan ingin join</label><textarea id="alasan" rows="3" required maxlength="500"></textarea>
+<p style="margin-top:20px"><button class="btn" id="go">Kirim pendaftaran</button></p><div id="msg" role="status"></div></form></section>
+</main>
+<div class="ground" aria-hidden="true"></div><footer><div class="wrap"><p class="px" style="font-size:11px;color:var(--gold)">Kontak admin</p><p id="adm"></p><p><a href="https://chat.whatsapp.com/LAos34qeo2J5CYxMh88Bkk">Grup WhatsApp</a><a href="https://whatsapp.com/channel/0029Vb7UD0TI1rcqR5bCzf3Y">Saluran WhatsApp</a></p><p>© 2026 Mitos Megatrush SMP · <a href="/admin.html">Admin</a></p></div></footer>
+<script>
+const R=[['Stone','#9aa7b4',25,['Maks. claim 10','Claim 10.000 blok','Diskon shop 5%']],['Iron','#d6dde4',50,['Maks. claim 15','Claim 40.000 blok','Diskon shop 10%','+fly, +heal']],['Gold','#f2b83b',75,['Maks. claim 15','Claim 60.000 blok','Bonus harian 25.000','Diskon shop 15%','Warp pribadi 20']],['Diamond','#5cc8f5',100,['Maks. claim 20','Claim 80.000 blok + The End','Bonus harian 55.000','Diskon shop & teleport','Warp pribadi 25']],['VIP','#d9303b',150,['Maks. claim 25','Claim 100.000 blok + The End','Bonus harian 100.000','Diskon shop 20%','+vanish, +weather, +day']]];
+const A=[['Zahwa','6285859011137'],['Fauzie','6281381508390'],['Ardahz','6282162169346'],['Dera','6285846546935']];
+ranks.innerHTML=R.map(r=>`<div class="box rank" style="--c:${r[1]}"><h3>${r[0]}</h3><div class="price">Rp ${r[2]}.000</div><ul>${r[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+adm.innerHTML=A.map(a=>`<a href="https://wa.me/${a[1]}?text=${encodeURIComponent('Halo Admin, saya sudah mengisi formulir pendaftaran server Minecraft.')}">${a[0]}</a>`).join('');
+fetch('/api/public').then(r=>r.json()).then(d=>{if(d.ann){ann.textContent=d.ann;ann.hidden=false}}).catch(()=>{});
+f.onsubmit=async e=>{e.preventDefault();go.disabled=true;msg.style.display='none';
+ try{const r=await fetch('/api/register',{method:'POST',body:JSON.stringify({nama:nama.value,gamertag:gamertag.value,wa:cc.value+wa.value.replace(/^0+/,''),umur:umur.value,alasan:alasan.value})}),d=await r.json();
+ msg.className=r.ok?'ok':'err';msg.textContent=r.ok?(d.status==='accepted'?'Pendaftaran diterima. Gamertag kamu sudah masuk whitelist, kamu bisa langsung join.':'Pendaftaran terkirim. Admin akan meninjau dan menghubungi lewat WhatsApp.'):d.error;if(r.ok)f.reset()}
+ catch{msg.className='err';msg.textContent='Koneksi gagal. Coba kirim lagi.'}
+ msg.style.display='block';go.disabled=false};
+</script><script>
+const P={r:'#d9303b',d:'#8f1d26',g:'#f2b83b',G:'#ffe28a',o:'#a8761a',w:'#eaf7ff',k:'#020c1a',b:'#1769c2',c:'#5cc8f5'};
+const S=r=>{const w=r[0].length;let s=`<svg viewBox="0 0 ${w} ${r.length}" shape-rendering="crispEdges" aria-hidden="true">`;r.forEach((l,y)=>{for(let x=0;x<w;x++)if(P[l[x]])s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${P[l[x]]}"/>`});return s+'</svg>'};
+const CL=['....wwww......','..wwwwwwww.ww.','.wwwwwwwwwwwww','wwwwwwwwwwwwww'];
+const DR=['..d......d..','.drr....rrd.','.rrrrrrrrrr.','rrrwkrrwkrrr','rrrrrrrrrrrr','.rrgrkkrgrr.','..rrrrrrrr..','...gggggg...','..gg.rr.gg..'];
+const SL=['...bbbb...','..bccbbb..','.bccbbbbb.','.bbbbbbbb.','bbwkbbwkbb','bbbbbbbbbb','bbbbkkbbbb','.bbbbbbbb.'];
+const OR=['..oooo..','.oGGggo.','oGgggggo','oggbbggo','oggbbggo','ogggggoo','.ogggoo.','..oooo..'];
+let h='';for(let i=0;i<38;i++)h+=`<i class="st" style="left:${(i*37+11)%100}%;top:${(i*53+7)%46}%;opacity:${.3+(i%4)*.18}"></i>`;
+[[8,180,120,0],[24,120,160,-70],[40,150,140,-30]].forEach(c=>h+=`<div class="cl" style="top:${c[0]}%;width:${c[1]}px;animation-duration:${c[2]}s;animation-delay:${c[3]}s">${S(CL)}</div>`);
+[[DR,4,62,96,0],[SL,88,72,80,-1.5],[OR,90,24,56,-3],[OR,7,30,40,-2]].forEach(s=>h+=`<div class="spr" style="left:${s[1]}%;top:${s[2]}%;width:${s[3]}px;animation-delay:${s[4]}s">${S(s[0])}</div>`);
+const sky=document.createElement('div');sky.className='sky';sky.setAttribute('aria-hidden','true');sky.innerHTML=h;document.body.prepend(sky);
+</script></body></html>
