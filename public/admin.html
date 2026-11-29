@@ -43,6 +43,6 @@ $('auto').onchange=mode;$('q').oninput=draw;$('fs').onchange=draw;$('rf').onclic
 $('rs').onclick=async()=>{const r=await api('resync',{});toast(r.gagal?`Gagal mengirim ${r.gagal} dari ${r.total}. Pastikan server online.`:`${r.total} gamertag dikirim ke whitelist`);load()};
 $('out').onclick=async()=>{await fetch('/api/admin/logout');location.reload()};
 $('lb').onclick=async()=>{const r=await fetch('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('pw').value})});if(r.ok){$('login').hidden=true;$('app').hidden=false;load()}else $('le').textContent='Password salah'};
-$('pw').onkeydown=e=>e.key==='Enter'&&$('lb').click();
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('lb').click()});
 fetch('/api/admin/data').then(r=>{if(r.ok){$('login').hidden=true;$('app').hidden=false;load()}});
 </script></body></html>
