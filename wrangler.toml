@@ -9,5 +9,5 @@ database_name = "mitos-db"
 database_id = "27747b83-db8b-4e92-9c0b-8f9b5875ced2"
 
 [vars]
-PTERO_URL = "https://panel.raehost.com/server/c8d89e68"
+PTERO_URL = "https://panel.raehost.com"
 PTERO_SERVER_ID = "c8d89e68-902d-4b9b-be6d-cd9f4f16b1a4"
