@@ -14,7 +14,7 @@ section{padding:50px 0}h2{font-size:18px;color:var(--gold);margin:0 0 24px;text-
 .rank{border-top:8px solid var(--c)}.rank h3{color:var(--c)!important;font-size:14px!important}.price{font:700 22px Rubik;margin:6px 0 10px}
 .rank ul{margin:0;padding-left:18px;font-size:14px}
 form{max-width:620px}.row{display:grid;grid-template-columns:130px 1fr;gap:10px}
-#msg{margin-top:16px;padding:14px;border:3px solid var(--ink);display:none;font-weight:500}.ok{background:var(--ok)}.err{background:var(--dragon)}
+#msg,#gmsg{margin-top:16px;padding:14px;border:3px solid var(--ink);display:none;font-weight:500}.ok{background:var(--ok)}.err{background:var(--dragon)}
 footer{border-top:3px solid var(--ink);padding:30px 0;text-align:center;font-size:14px;background:#04122480}
 footer a{margin:0 8px}
 @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}}
@@ -31,7 +31,7 @@ footer a{margin:0 8px}
 @media(max-width:760px){.spr{opacity:.5}}
 </style></head><body>
 <div class="ann" id="ann" hidden></div>
-<nav><div class="wrap"><span class="px">MITOS MEGATRUSH</span><a href="#fitur">Fitur</a><a href="#rank">Rank</a><a href="#daftar">Daftar</a></div></nav>
+<nav><div class="wrap"><span class="px">MITOS MEGATRUSH</span><a href="#fitur">Fitur</a><a href="#rank">Rank</a><a href="#daftar">Daftar</a><a href="#ganti">Ganti gamertag</a></div></nav>
 <main class="wrap">
 <div class="hero"><div><h1>Bertahan. Bangun. Berkembang.</h1><p>Mitos Megatrush SMP adalah server Minecraft Bedrock survival. Bangun base, berdagang, hadapi boss, dan jadi legenda bersama komunitas yang aktif.</p><a class="btn" href="#daftar">Daftar sekarang</a><a class="btn blue" href="#fitur">Lihat fitur</a></div><img src="/logo.png" alt="Logo Mitos Megatrush: dua petarung pixel dan naga merah di atas ombak"></div>
 <section id="fitur"><h2>Fitur server</h2><div class="grid">
@@ -47,6 +47,12 @@ footer a{margin:0 8px}
 <label for="umur">Umur</label><input id="umur" type="number" min="5" max="99" required>
 <label for="alasan">Alasan ingin join</label><textarea id="alasan" rows="3" required maxlength="500"></textarea>
 <p style="margin-top:20px"><button class="btn" id="go">Kirim pendaftaran</button></p><div id="msg" role="status"></div></form></section>
+<section id="ganti"><h2>Ganti gamertag</h2><p>Sudah terdaftar tapi ganti gamertag? Isi data di bawah. Nomor WA harus sama dengan saat mendaftar.</p><form id="gf" class="box">
+<label for="lama">Gamertag lama</label><input id="lama" required maxlength="20">
+<label for="gwa">Nomor WhatsApp (sama seperti saat daftar)</label><div class="row"><select id="gcc"><option value="62">+62 ID</option><option value="60">+60 MY</option><option value="65">+65 SG</option><option value="63">+63 PH</option><option value="673">+673 BN</option></select><input id="gwa" inputmode="numeric" required placeholder="8123456789"></div>
+<label for="baru">Gamertag baru</label><input id="baru" required maxlength="20">
+<label for="galasan">Alasan ganti</label><textarea id="galasan" rows="3" required maxlength="300"></textarea>
+<p style="margin-top:20px"><button class="btn" id="gg">Kirim permintaan</button></p><div id="gmsg" role="status"></div></form></section>
 </main>
 <div class="ground" aria-hidden="true"></div><footer><div class="wrap"><p class="px" style="font-size:11px;color:var(--gold)">Kontak admin</p><p id="adm"></p><p><a href="https://chat.whatsapp.com/LAos34qeo2J5CYxMh88Bkk">Grup WhatsApp</a><a href="https://whatsapp.com/channel/0029Vb7UD0TI1rcqR5bCzf3Y">Saluran WhatsApp</a></p><p>© 2026 Mitos Megatrush SMP · <a href="/admin.html">Admin</a></p></div></footer>
 <script>
@@ -55,6 +61,11 @@ const A=[['Zahwa','6285859011137'],['Fauzie','6281381508390'],['Ardahz','6282162
 ranks.innerHTML=R.map(r=>`<div class="box rank" style="--c:${r[1]}"><h3>${r[0]}</h3><div class="price">Rp ${r[2]}.000</div><ul>${r[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 adm.innerHTML=A.map(a=>`<a href="https://wa.me/${a[1]}?text=${encodeURIComponent('Halo Admin, saya sudah mengisi formulir pendaftaran server Minecraft.')}">${a[0]}</a>`).join('');
 fetch('/api/public').then(r=>r.json()).then(d=>{if(d.ann){ann.textContent=d.ann;ann.hidden=false}}).catch(()=>{});
+gf.onsubmit=async e=>{e.preventDefault();gg.disabled=true;gmsg.style.display='none';
+ try{const r=await fetch('/api/rename',{method:'POST',body:JSON.stringify({lama:lama.value,wa:gcc.value+gwa.value.replace(/^0+/,''),baru:baru.value,alasan:galasan.value})}),d=await r.json();
+ gmsg.className=r.ok?'ok':'err';gmsg.textContent=r.ok?(d.status==='applied'?'Gamertag berhasil diganti. Whitelist sudah diperbarui, pakai gamertag baru saat join.':'Permintaan terkirim. Admin akan meninjau dan memberi kabar lewat WhatsApp.'):d.error;if(r.ok)gf.reset()}
+ catch{gmsg.className='err';gmsg.textContent='Koneksi gagal. Coba kirim lagi.'}
+ gmsg.style.display='block';gg.disabled=false};
 f.onsubmit=async e=>{e.preventDefault();go.disabled=true;msg.style.display='none';
  try{const r=await fetch('/api/register',{method:'POST',body:JSON.stringify({nama:nama.value,gamertag:gamertag.value,wa:cc.value+wa.value.replace(/^0+/,''),umur:umur.value,alasan:alasan.value})}),d=await r.json();
  msg.className=r.ok?'ok':'err';msg.textContent=r.ok?(d.status==='accepted'?'Pendaftaran diterima. Gamertag kamu sudah masuk whitelist, kamu bisa langsung join.':'Pendaftaran terkirim. Admin akan meninjau dan menghubungi lewat WhatsApp.'):d.error;if(r.ok)f.reset()}
