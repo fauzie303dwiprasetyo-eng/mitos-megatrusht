@@ -8,6 +8,9 @@ async function S(env){const o={};for(const r of(await env.DB.prepare('SELECT k,v
 async function cmd(env,c){try{const r=await fetch(`${env.PTERO_URL}/api/client/servers/${env.PTERO_SERVER_ID}/command`,{method:'POST',headers:{Authorization:`Bearer ${env.PTERO_API_KEY}`,'content-type':'application/json',accept:'application/vnd.pterodactyl.v1+json'},body:JSON.stringify({command:c})});return r.status===204}catch{return false}}
 const wl=(env,act,names)=>cmd(env,`kiw:whitelist ${act} "${names.join(',')}"`);
 const GT=/^[A-Za-z0-9 _-]{2,20}$/;
+// Sinkron rank: addon MitosRankSync menyimpan peta gamertag|rank dan menerapkannya saat pemain join.
+const se=(env,s)=>cmd(env,`scriptevent mitos:${s}`);
+const rkOf=(env,id)=>env.DB.prepare('SELECT rank FROM rk WHERE reg_id=?').bind(id).first();
 const taken=(env,g)=>env.DB.prepare('SELECT 1 FROM reg WHERE lower(gamertag)=lower(?)').bind(g).first();
 const logChg=(env,r,baru,alasan,st,ip)=>env.DB.prepare('INSERT INTO chg(reg_id,lama,baru,alasan,status,ip,created_at) VALUES(?,?,?,?,?,?,?)').bind(r.id,r.gamertag,baru,alasan,st,ip,Date.now()).run();
 // Ganti nama: tambah nama baru ke whitelist dulu, baru cabut nama lama. Gagal tambah = tidak ada yang berubah.
@@ -16,6 +19,7 @@ async function doRename(env,r,baru){
   if(!await wl(env,'add',[baru]))return 'offline';
   const ok=await wl(env,'remove',[r.gamertag]);
   await env.DB.prepare('UPDATE reg SET gamertag=?,synced=1 WHERE id=?').bind(baru,r.id).run();
+  const k=await rkOf(env,r.id);if(k){await se(env,`del ${r.gamertag}`);await se(env,`set ${baru}|${k.rank}`)}
   return ok?'ok':'old'}
  await env.DB.prepare('UPDATE reg SET gamertag=? WHERE id=?').bind(baru,r.id).run();return 'ok'}
 
@@ -51,14 +55,18 @@ if(p==='/api/admin/logout')return J({ok:1},200,{'set-cookie':'ms=; Max-Age=0; Pa
 if(!p.startsWith('/api/admin/'))return J({error:'Not found'},404);
 if(!await authed(req,env))return J({error:'Belum login'},401);
 const row=id=>env.DB.prepare('SELECT * FROM reg WHERE id=?').bind(+id).first();
-if(p==='/api/admin/data')return J({items:(await env.DB.prepare('SELECT id,nama,gamertag,wa,umur,alasan,status,rank,synced,created_at FROM reg ORDER BY id DESC').all()).results,settings:await S(env),ranks:RANKS,chg:(await env.DB.prepare("SELECT id,lama,baru,alasan,created_at FROM chg WHERE status='pending' ORDER BY id").all()).results});
+if(p==='/api/admin/data')return J({items:(await env.DB.prepare('SELECT id,nama,gamertag,wa,umur,alasan,status,rank,synced,created_at,EXISTS(SELECT 1 FROM rk WHERE reg_id=reg.id) AS rks FROM reg ORDER BY id DESC').all()).results,settings:await S(env),ranks:RANKS,chg:(await env.DB.prepare("SELECT id,lama,baru,alasan,created_at FROM chg WHERE status='pending' ORDER BY id").all()).results});
 if(p==='/api/admin/status'){const r=await row(b.id);if(!r||!ST.includes(b.status))return J({error:'Data tidak valid'},400);
  let ok=1;if(b.status==='accepted')ok=await wl(env,'add',[r.gamertag]);else if(r.status==='accepted')ok=await wl(env,'remove',[r.gamertag]);
+ const k=await rkOf(env,r.id);if(k){if(b.status==='accepted')await se(env,`set ${r.gamertag}|${k.rank}`);else await se(env,`del ${r.gamertag}`)}
  await env.DB.prepare('UPDATE reg SET status=?,synced=? WHERE id=?').bind(b.status,b.status==='accepted'&&!ok?0:1,r.id).run();return J({ok:!!ok})}
 if(p==='/api/admin/delete'){const r=await row(b.id);if(!r)return J({error:'Tidak ada'},404);
+ if(r.status==='accepted'&&await rkOf(env,r.id))await se(env,`del ${r.gamertag}`);await env.DB.prepare('DELETE FROM rk WHERE reg_id=?').bind(r.id).run();
  const ok=r.status==='accepted'?await wl(env,'remove',[r.gamertag]):true;await env.DB.prepare('DELETE FROM reg WHERE id=?').bind(r.id).run();return J({ok})}
-if(p==='/api/admin/rank'){const r=await row(b.id);if(!r||!RANKS.includes(b.rank))return J({error:'Data tidak valid'},400);
- await env.DB.prepare('UPDATE reg SET rank=? WHERE id=?').bind(b.rank,r.id).run();return J({ok:await cmd(env,`kiw:setrank "${r.gamertag}" ${b.rank}`)})} // setrank hanya berhasil kalau pemain online
+if(p==='/api/admin/rank'){const r=await row(b.id);if(!r||(b.rank!==''&&!RANKS.includes(b.rank)))return J({error:'Data tidak valid'},400);
+ if(b.rank===''){await env.DB.prepare('DELETE FROM rk WHERE reg_id=?').bind(r.id).run();return J({ok:r.status!=='accepted'||await se(env,`del ${r.gamertag}`)})}
+ await env.DB.batch([env.DB.prepare('UPDATE reg SET rank=? WHERE id=?').bind(b.rank,r.id),env.DB.prepare('INSERT INTO rk(reg_id,rank) VALUES(?,?) ON CONFLICT(reg_id) DO UPDATE SET rank=excluded.rank').bind(r.id,b.rank)]);
+ return J({ok:r.status!=='accepted'||await se(env,`set ${r.gamertag}|${b.rank}`)})}
 if(p==='/api/admin/rename'){const r=await row(b.id),baru=str(b.gamertag,20);
  if(!r||!GT.test(baru)||baru.toLowerCase()===r.gamertag.toLowerCase())return J({error:'Gamertag baru tidak valid atau sama dengan yang lama.'},400);
  if(await taken(env,baru))return J({error:'Gamertag baru sudah terdaftar.'},409);
@@ -75,5 +83,8 @@ if(p==='/api/admin/settings'){const q=env.DB.prepare('INSERT INTO settings(k,v) 
  await env.DB.batch([q.bind('auto',b.auto?'1':'0'),q.bind('show',b.show?'1':'0'),q.bind('ann',str(b.ann,500))]);return J({ok:1})}
 if(p==='/api/admin/resync'){const L=(await env.DB.prepare("SELECT id,gamertag FROM reg WHERE status='accepted'").all()).results;let bad=0;
  for(let i=0;i<L.length;i+=15){const c=L.slice(i,i+15),ok=await wl(env,'add',c.map(x=>x.gamertag));if(!ok)bad+=c.length;else await env.DB.prepare(`UPDATE reg SET synced=1 WHERE id IN (${c.map(x=>+x.id).join(',')})`).run()}
- return J({total:L.length,gagal:bad})}
+ const K=(await env.DB.prepare("SELECT r.gamertag g,k.rank k FROM rk k JOIN reg r ON r.id=k.reg_id WHERE r.status='accepted'").all()).results;
+ let rbad=!await se(env,'reset'),buf=[];const flush=async()=>{if(buf.length&&!await se(env,'bulk '+buf.join(';')))rbad=true;buf=[]};
+ for(const x of K){buf.push(x.g+'|'+x.k);if(buf.join(';').length>1200)await flush()}await flush();
+ return J({total:L.length,gagal:bad,rank:K.length,rankGagal:rbad})}
 return J({error:'Not found'},404)}}
