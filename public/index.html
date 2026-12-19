@@ -15,7 +15,7 @@ section{padding:50px 0}h2{font-size:18px;color:var(--gold);margin:0 0 24px;text-
 #ranks{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.rank h4{font:11px 'Press Start 2P',monospace;margin:16px 0 8px;color:var(--foam)}.rank .sub{margin:0 0 6px;font-size:13px;opacity:.8}.rank .cmd{list-style:none;padding:0}.rank .cmd li{margin:5px 0}code{background:var(--ink);color:var(--gold);padding:1px 6px;font-size:13px}
 .rank ul{margin:0;padding-left:18px;font-size:14px}
 form{max-width:620px}.row{display:grid;grid-template-columns:130px 1fr;gap:10px}
-#msg,#gmsg{margin-top:16px;padding:14px;border:3px solid var(--ink);display:none;font-weight:500}.ok{background:var(--ok)}.err{background:var(--dragon)}
+#pay p{margin:8px 0}#msg,#gmsg,#smsg{margin-top:16px;padding:14px;border:3px solid var(--ink);display:none;font-weight:500}.ok{background:var(--ok)}.err{background:var(--dragon)}
 footer{border-top:3px solid var(--ink);padding:30px 0;text-align:center;font-size:14px;background:#04122480}
 footer a{margin:0 8px}
 @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}}
@@ -32,7 +32,7 @@ footer a{margin:0 8px}
 @media(max-width:760px){.spr{opacity:.5}}
 </style></head><body>
 <div class="ann" id="ann" hidden></div>
-<nav><div class="wrap"><span class="px">MITOS MEGATRUSH</span><a href="#fitur">Fitur</a><a href="#rank">Rank</a><a href="#daftar">Daftar</a><a href="#ganti">Ganti gamertag</a></div></nav>
+<nav><div class="wrap"><span class="px">MITOS MEGATRUSH</span><a href="#fitur">Fitur</a><a href="#rank">Rank</a><a href="#daftar">Daftar</a><a href="#beli">Beli rank</a><a href="#ganti">Ganti gamertag</a></div></nav>
 <main class="wrap">
 <div class="hero"><div><h1>Bertahan. Bangun. Berkembang.</h1><p>Mitos Megatrush SMP adalah server Minecraft Bedrock survival. Bangun base, berdagang, hadapi boss, dan jadi legenda bersama komunitas yang aktif.</p><a class="btn" href="#daftar">Daftar sekarang</a><a class="btn blue" href="#fitur">Lihat fitur</a></div><img src="/logo.png" alt="Logo Mitos Megatrush: dua petarung pixel dan naga merah di atas ombak"></div>
 <section id="fitur"><h2>Fitur server</h2><div class="grid">
@@ -40,7 +40,7 @@ footer a{margin:0 8px}
 <div class="box"><h3>Economy &amp; Trade</h3><p>Ekonomi antar pemain dengan shop dan auction house.</p></div>
 <div class="box"><h3>Anti Grief</h3><p>Land claim dan proteksi base aktif 24 jam.</p></div>
 <div class="box"><h3>Komunitas aktif</h3><p>Grup WA, event mingguan, dan staff yang responsif.</p></div></div></section>
-<section id="rank"><h2>Rank &amp; harga</h2><p>Member gratis untuk semua pemain. Rank berbayar bisa dipesan lewat admin.</p><div class="grid" id="ranks"></div></section>
+<section id="rank"><h2>Rank &amp; harga</h2><p>Member gratis untuk semua pemain. Rank berbayar bisa dibeli langsung di bagian Beli rank di bawah.</p><div class="grid" id="ranks"></div></section>
 <section id="daftar"><h2>Formulir pendaftaran</h2><form id="f" class="box">
 <label for="nama">Nama asli</label><input id="nama" required maxlength="60" autocomplete="name">
 <label for="gamertag">Gamertag Minecraft (persis seperti di game)</label><input id="gamertag" required maxlength="20">
@@ -48,6 +48,13 @@ footer a{margin:0 8px}
 <label for="umur">Umur</label><input id="umur" type="number" min="5" max="99" required>
 <label for="alasan">Alasan ingin join</label><textarea id="alasan" rows="3" required maxlength="500"></textarea>
 <p style="margin-top:20px"><button class="btn" id="go">Kirim pendaftaran</button></p><div id="msg" role="status"></div></form></section>
+<section id="beli"><h2>Beli / upgrade rank</h2><div id="shopmsg"></div>
+<form id="sf" class="box" hidden><p style="margin-top:0">Rank permanen, sekali bayar. Upgrade cukup membayar selisih harga dari rank kamu sekarang.</p>
+<label for="sgt">Gamertag (harus sudah terdaftar dan diterima)</label><input id="sgt" required maxlength="20">
+<label for="srank">Rank yang dibeli</label><select id="srank"></select>
+<p style="margin-top:20px"><button class="btn" id="sgo">Buat pesanan</button></p><div id="smsg" role="status"></div></form>
+<div id="pay" class="box" style="margin-top:20px;max-width:620px" hidden></div>
+<div class="box" style="margin-top:20px;max-width:620px"><label for="ccode" style="margin-top:0">Sudah punya kode pesanan? Cek statusnya</label><div class="row" style="grid-template-columns:1fr auto"><input id="ccode" placeholder="MSXXXXXX" maxlength="12"><button class="btn sm blue" id="cchk" type="button">Cek</button></div></div></section>
 <section id="ganti"><h2>Ganti gamertag</h2><p>Sudah terdaftar tapi ganti gamertag? Isi data di bawah. Nomor WA harus sama dengan saat mendaftar.</p><form id="gf" class="box">
 <label for="lama">Gamertag lama</label><input id="lama" required maxlength="20">
 <label for="gwa">Nomor WhatsApp (sama seperti saat daftar)</label><div class="row"><select id="gcc"><option value="62">+62 ID</option><option value="60">+60 MY</option><option value="65">+65 SG</option><option value="63">+63 PH</option><option value="673">+673 BN</option></select><input id="gwa" inputmode="numeric" required placeholder="8123456789"></div>
@@ -59,9 +66,23 @@ footer a{margin:0 8px}
 <script>
 const R=[["Stone","#9aa7b4",25,["Max claim 10","Max size 10.000 block","Diskon shop 5%"],[["+feed","Isi ulang lapar"],["+clear","Hapus semua efek"]]],["Iron","#d6dde4",50,["Max claim 15","Max size 40.000 block","Diskon shop 10%"],[["+fly","Aktifkan mode terbang"],["+fly off","Matikan mode terbang"],["+feed","Isi ulang lapar"],["+heal","Pulihkan darah"],["+clear","Hapus semua efek"]]],["Gold","#f2b83b",75,["Max claim 15","Max size 60.000 block","Daily bonus 25.000","Diskon shop 15%","Max warp personal 20","Max warp publik 10"],[["+fly","Aktifkan mode terbang"],["+fly off","Matikan mode terbang"],["+haste","Haste 2 selama 5 menit"],["+feed","Isi ulang lapar"],["+heal","Pulihkan darah"],["+clear","Hapus semua efek"]]],["Diamond","#5cc8f5",100,["Max claim 20","Max size 80.000 block + bisa claim di The End","Daily bonus 55.000","Diskon shop 15%","Diskon teleport","Max warp personal 25","Max warp publik 15"],[["+fly","Aktifkan mode terbang"],["+fly off","Matikan mode terbang"],["+haste","Haste 5 selama 10 menit"],["+nightvision","Efek night vision"],["+feed","Isi ulang lapar"],["+heal","Pulihkan darah"],["+clear","Hapus semua efek"]]],["VIP","#d9303b",150,["Max claim 25","Max size 100.000 block + bisa claim di The End","Daily bonus 100.000","Diskon shop 20%","Diskon teleport","Max warp personal 30","Max warp publik 20"],[["+fly","Aktifkan mode terbang"],["+fly off","Matikan mode terbang"],["+haste","Haste 5 selama 10 menit"],["+nightvision","Efek night vision"],["+feed","Isi ulang lapar"],["+heal","Pulihkan darah"],["+clear","Hapus semua efek"],["+weather","Cerahkan cuaca"],["+day","Ubah waktu jadi siang"],["+vanish","Menghilang (invisibility)"]]]];
 const A=[['Zahwa','6285859011137'],['Fauzie','6281381508390'],['Ardahz','6282162169346'],['Dera','6285846546935']];
-ranks.innerHTML=R.map(r=>`<div class="box rank" style="--c:${r[1]}"><h3>${r[0]}</h3><div class="price">Rp ${r[2]}.000</div><h4>Benefit rank</h4><ul>${r[3].map(x=>`<li>${x}</li>`).join('')}</ul><h4>Skills</h4><p class="sub">Dengan menggunakan command:</p><ul class="cmd">${r[4].map(x=>`<li><code>${x[0]}</code> ${x[1]}</li>`).join('')}</ul></div>`).join('');
+ranks.innerHTML=R.map(r=>`<div class="box rank" style="--c:${r[1]}"><h3>${r[0]}</h3><div class="price">Rp ${r[2]}.000</div><h4>Benefit rank</h4><ul>${r[3].map(x=>`<li>${x}</li>`).join('')}</ul><h4>Skills</h4><p class="sub">Dengan menggunakan command:</p><ul class="cmd">${r[4].map(x=>`<li><code>${x[0]}</code> ${x[1]}</li>`).join('')}</ul><p style="margin-top:16px"><a class="btn sm" href="#beli" onclick="pick('${r[0]}')">Beli rank ini</a></p></div>`).join('');
 adm.innerHTML=A.map(a=>`<a href="https://wa.me/${a[1]}?text=${encodeURIComponent('Halo Admin, saya sudah mengisi formulir pendaftaran server Minecraft.')}">${a[0]}</a>`).join('');
 fetch('/api/public').then(r=>r.json()).then(d=>{if(d.ann){ann.textContent=d.ann;ann.hidden=false}}).catch(()=>{});
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+window.pick=n=>{srank.value=n};
+fetch('/api/shop').then(r=>r.json()).then(d=>{if(!d.on){shopmsg.innerHTML='<p>Toko rank sedang ditutup. Hubungi admin untuk membeli rank.</p>';return}sf.hidden=false;srank.innerHTML=d.ranks.map(x=>`<option value="${x.n}">${x.n} (${rp(x.p)})</option>`).join('')}).catch(()=>{});
+const ST={waiting:'Menunggu pembayaran',review:'Pembayaran sedang dicek admin. Mohon tunggu.',paid:'Lunas. Rank sudah aktif, berlaku saat kamu join atau masuk ulang.',rejected:'Pesanan ditolak admin. Hubungi admin.',expired:'Pesanan kedaluwarsa. Buat pesanan baru.'};
+function showOrder(d){pay.hidden=false;
+ pay.innerHTML=`<h3 class="px" style="font-size:12px;color:var(--gold);margin-top:0">Pesanan ${E(d.code)}</h3><p><b>${E(d.gamertag)}</b>: ${E(d.from||'tanpa rank')} → <b>${E(d.to)}</b></p><p>Transfer tepat sebesar <span class="px" style="color:var(--gold);font-size:15px">${rp(d.amount)}</span> (termasuk kode unik, jangan dibulatkan)</p><p>${E(d.info)}</p><img src="/qris.png" alt="QRIS pembayaran" style="max-width:260px;width:100%;background:#fff;padding:8px" onerror="this.remove()">${d.status==='waiting'?`<label for="sref">Setelah bayar, isi nama pengirim atau 4 digit akhir referensi</label><input id="sref" maxlength="80"><p><button class="btn" id="sdone">Saya sudah bayar</button></p>`:''}<p><b>Status:</b> ${ST[d.status]||E(d.status)}</p><p style="font-size:14px;opacity:.8">Simpan kode pesanan ${E(d.code)} untuk mengecek status.</p><p id="pmsg" class="err" style="display:none;padding:10px;border:3px solid var(--ink)"></p>`;
+ const b=document.getElementById('sdone');
+ if(b)b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/order/confirm',{method:'POST',body:JSON.stringify({code:d.code,ref:document.getElementById('sref').value})}),x=await r.json();if(r.ok)showOrder(x);else{const m=document.getElementById('pmsg');m.textContent=x.error;m.style.display='block';b.disabled=false}}catch{b.disabled=false}};
+ pay.scrollIntoView({block:'nearest'})}
+sf.onsubmit=async e=>{e.preventDefault();sgo.disabled=true;smsg.style.display='none';
+ try{const r=await fetch('/api/order',{method:'POST',body:JSON.stringify({gamertag:sgt.value,rank:srank.value})}),d=await r.json();
+ if(r.ok)showOrder(d);else{smsg.className='err';smsg.textContent=d.error;smsg.style.display='block'}}
+ catch{smsg.className='err';smsg.textContent='Koneksi gagal. Coba lagi.';smsg.style.display='block'}sgo.disabled=false};
+cchk.onclick=async()=>{try{const r=await fetch('/api/order?code='+encodeURIComponent(ccode.value.trim())),d=await r.json();if(r.ok)showOrder(d);else{smsg.className='err';smsg.textContent=d.error;smsg.style.display='block'}}catch{}};
 gf.onsubmit=async e=>{e.preventDefault();gg.disabled=true;gmsg.style.display='none';
  try{const r=await fetch('/api/rename',{method:'POST',body:JSON.stringify({lama:lama.value,wa:gcc.value+gwa.value.replace(/^0+/,''),baru:baru.value,alasan:galasan.value})}),d=await r.json();
  gmsg.className=r.ok?'ok':'err';gmsg.textContent=r.ok?(d.status==='applied'?'Gamertag berhasil diganti. Whitelist sudah diperbarui, pakai gamertag baru saat join.':'Permintaan terkirim. Admin akan meninjau dan memberi kabar lewat WhatsApp.'):d.error;if(r.ok)gf.reset()}
