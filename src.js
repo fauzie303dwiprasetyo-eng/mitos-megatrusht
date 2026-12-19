@@ -10,6 +10,21 @@ const wl=(env,act,names)=>cmd(env,`kiw:whitelist ${act} "${names.join(',')}"`);
 const GT=/^[A-Za-z0-9 _-]{2,20}$/;
 // Sinkron rank: addon MitosRankSync menyimpan peta gamertag|rank dan menerapkannya saat pemain join.
 const se=(env,s)=>cmd(env,`scriptevent mitos:${s}`);
+// Toko rank (permanen, upgrade bayar selisih). Harga dihitung di server, bukan dari browser.
+const SHOP={Stone:25000,Iron:50000,Gold:75000,Diamond:100000,VIP:150000},TIERS=Object.keys(SHOP),FREE=['Member','Noob'];
+const tierOf=r=>!r||FREE.includes(r)?{i:-1,n:null}:TIERS.includes(r)?{i:TIERS.indexOf(r),n:r}:null;
+const view=(o,info)=>({code:o.code,gamertag:o.gamertag,from:o.from_rank,to:o.to_rank,amount:o.amount,status:o.status,ref:o.ref,info});
+const newCode=()=>'MS'+[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+// Dipakai admin (manual) sekarang, dan webhook payment gateway nanti.
+async function fulfill(env,o){
+ const r=await env.DB.prepare('SELECT * FROM reg WHERE id=?').bind(o.reg_id).first();if(!r)return{error:'Data pemain tidak ditemukan'};
+ const cur=await rkOf(env,r.id),f=tierOf(cur&&cur.rank);
+ if(!f)return{error:'Rank pemain saat ini tidak bisa diganti lewat toko'};
+ if(TIERS.indexOf(o.to_rank)<=f.i)return{error:'Pemain sudah punya rank yang sama atau lebih tinggi'};
+ const u=await env.DB.prepare("UPDATE orders SET status='paid',paid_at=? WHERE id=? AND status IN ('waiting','review')").bind(Date.now(),o.id).run();
+ if(!u.meta.changes)return{error:'Pesanan sudah diproses'};
+ await env.DB.batch([env.DB.prepare('UPDATE reg SET rank=? WHERE id=?').bind(o.to_rank,r.id),env.DB.prepare('INSERT INTO rk(reg_id,rank) VALUES(?,?) ON CONFLICT(reg_id) DO UPDATE SET rank=excluded.rank').bind(r.id,o.to_rank)]);
+ return{ok:r.status!=='accepted'||await se(env,`set ${r.gamertag}|${o.to_rank}`)}}
 const rkOf=(env,id)=>env.DB.prepare('SELECT rank FROM rk WHERE reg_id=?').bind(id).first();
 const taken=(env,g)=>env.DB.prepare('SELECT 1 FROM reg WHERE lower(gamertag)=lower(?)').bind(g).first();
 const logChg=(env,r,baru,alasan,st,ip)=>env.DB.prepare('INSERT INTO chg(reg_id,lama,baru,alasan,status,ip,created_at) VALUES(?,?,?,?,?,?,?)').bind(r.id,r.gamertag,baru,alasan,st,ip,Date.now()).run();
@@ -48,6 +63,37 @@ if(p==='/api/rename'&&m==='POST'){
  if(await env.DB.prepare("SELECT 1 FROM chg WHERE reg_id=? AND status='pending'").bind(r.id).first())return J({error:'Permintaan sebelumnya masih menunggu persetujuan admin.'},409);
  if((await S(env)).auto==='1'){const x=await doRename(env,r,baru);if(x==='offline')return J({error:'Server game sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi.'},503);await logChg(env,r,baru,alasan,'approved',ip);return J({status:'applied'})}
  await logChg(env,r,baru,alasan,'pending',ip);return J({status:'pending'})}
+if(p==='/api/shop'){const s=await S(env);return J({on:s.shop==='1',ranks:TIERS.map(n=>({n,p:SHOP[n]})),info:s.payinfo||''})}
+if(p==='/api/order'&&m==='GET'){const o=await env.DB.prepare('SELECT * FROM orders WHERE code=?').bind(str(u.searchParams.get('code'),12).toUpperCase()).first();
+ return o?J(view(o,(await S(env)).payinfo||'')):J({error:'Kode pesanan tidak ditemukan.'},404)}
+if(p==='/api/order'&&m==='POST'){
+ const s=await S(env);if(s.shop!=='1')return J({error:'Toko rank sedang ditutup.'},403);
+ const gt=str(b.gamertag,20),to=String(b.rank||''),ip=req.headers.get('cf-connecting-ip')||'',t=Date.now();
+ if(!GT.test(gt)||!SHOP[to])return J({error:'Data belum valid.'},400);
+ if((await env.DB.prepare('SELECT COUNT(*) c FROM att WHERE ip=? AND t>?').bind(ip,t-36e5).first()).c>=20)return J({error:'Terlalu banyak percobaan. Coba lagi nanti.'},429);
+ await env.DB.prepare('INSERT INTO att(ip,t) VALUES(?,?)').bind(ip,t).run();
+ const r=await env.DB.prepare("SELECT * FROM reg WHERE lower(gamertag)=lower(?) AND status='accepted'").bind(gt).first();
+ if(!r)return J({error:'Gamertag belum terdaftar atau belum diterima. Daftar dulu lewat formulir.'},404);
+ const cur=await rkOf(env,r.id),f=tierOf(cur&&cur.rank);
+ if(!f)return J({error:'Rank gamertag ini tidak bisa diubah lewat toko. Hubungi admin.'},409);
+ if(TIERS.indexOf(to)<=f.i)return J({error:'Gamertag ini sudah punya rank tersebut atau yang lebih tinggi.'},409);
+ await env.DB.prepare("UPDATE orders SET status='expired' WHERE status='waiting' AND created_at<?").bind(t-864e5).run();
+ const open=await env.DB.prepare("SELECT * FROM orders WHERE reg_id=? AND status IN ('waiting','review')").bind(r.id).first();
+ if(open&&open.to_rank===to)return J(view(open,s.payinfo||''));
+ if(open&&open.status==='review')return J({error:'Masih ada pesanan yang sedang dicek admin. Tunggu sampai selesai.'},409);
+ if(open)await env.DB.prepare("UPDATE orders SET status='expired' WHERE id=?").bind(open.id).run();
+ const base=SHOP[to]-(f.n?SHOP[f.n]:0);
+ const used=new Set((await env.DB.prepare("SELECT uniq FROM orders WHERE status IN ('waiting','review') AND amount-uniq=?").bind(base).all()).results.map(x=>x.uniq));
+ const free=[...Array(99).keys()].map(x=>x+1).filter(x=>!used.has(x)),uniq=free.length?free[Math.floor(Math.random()*free.length)]:0;
+ const o={code:newCode(),reg_id:r.id,gamertag:r.gamertag,from_rank:f.n,to_rank:to,amount:base+uniq,uniq,status:'waiting',ref:null};
+ await env.DB.prepare('INSERT INTO orders(code,reg_id,gamertag,from_rank,to_rank,amount,uniq,status,ip,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(o.code,o.reg_id,o.gamertag,o.from_rank,o.to_rank,o.amount,o.uniq,'waiting',ip,t).run();
+ return J(view(o,s.payinfo||''))}
+if(p==='/api/order/confirm'&&m==='POST'){
+ const ref=str(b.ref,80),o=await env.DB.prepare('SELECT * FROM orders WHERE code=?').bind(str(b.code,12).toUpperCase()).first(),info=(await S(env)).payinfo||'';
+ if(!o)return J({error:'Kode pesanan tidak ditemukan.'},404);
+ if(ref.length<3)return J({error:'Isi nama pengirim atau referensi pembayaran.'},400);
+ if(o.status!=='waiting')return J(view(o,info));
+ await env.DB.prepare("UPDATE orders SET status='review',ref=? WHERE id=? AND status='waiting'").bind(ref,o.id).run();o.status='review';o.ref=ref;return J(view(o,info))}
 if(p==='/api/admin/login'&&m==='POST'){
  if(!env.ADMIN_PASSWORD||b.password!==env.ADMIN_PASSWORD)return J({error:'Password salah'},401);
  const exp=Date.now()+7*864e5;return J({ok:1},200,{'set-cookie':`ms=${exp}.${await sign(env,String(exp))}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`})}
@@ -55,7 +101,7 @@ if(p==='/api/admin/logout')return J({ok:1},200,{'set-cookie':'ms=; Max-Age=0; Pa
 if(!p.startsWith('/api/admin/'))return J({error:'Not found'},404);
 if(!await authed(req,env))return J({error:'Belum login'},401);
 const row=id=>env.DB.prepare('SELECT * FROM reg WHERE id=?').bind(+id).first();
-if(p==='/api/admin/data')return J({items:(await env.DB.prepare('SELECT id,nama,gamertag,wa,umur,alasan,status,rank,synced,created_at,EXISTS(SELECT 1 FROM rk WHERE reg_id=reg.id) AS rks FROM reg ORDER BY id DESC').all()).results,settings:await S(env),ranks:RANKS,chg:(await env.DB.prepare("SELECT id,lama,baru,alasan,created_at FROM chg WHERE status='pending' ORDER BY id").all()).results});
+if(p==='/api/admin/data')return J({items:(await env.DB.prepare('SELECT id,nama,gamertag,wa,umur,alasan,status,rank,synced,created_at,EXISTS(SELECT 1 FROM rk WHERE reg_id=reg.id) AS rks FROM reg ORDER BY id DESC').all()).results,settings:await S(env),ranks:RANKS,orders:(await env.DB.prepare("SELECT id,code,gamertag,from_rank,to_rank,amount,status,ref,created_at FROM orders ORDER BY CASE WHEN status IN ('waiting','review') THEN 0 ELSE 1 END,id DESC LIMIT 60").all()).results,chg:(await env.DB.prepare("SELECT id,lama,baru,alasan,created_at FROM chg WHERE status='pending' ORDER BY id").all()).results});
 if(p==='/api/admin/status'){const r=await row(b.id);if(!r||!ST.includes(b.status))return J({error:'Data tidak valid'},400);
  let ok=1;if(b.status==='accepted')ok=await wl(env,'add',[r.gamertag]);else if(r.status==='accepted')ok=await wl(env,'remove',[r.gamertag]);
  const k=await rkOf(env,r.id);if(k){if(b.status==='accepted')await se(env,`set ${r.gamertag}|${k.rank}`);else await se(env,`del ${r.gamertag}`)}
@@ -79,8 +125,12 @@ if(p==='/api/admin/chg'){const c=await env.DB.prepare("SELECT * FROM chg WHERE i
  if(await taken(env,c.baru))return J({error:'Gamertag baru sudah dipakai orang lain'},409);
  const x=await doRename(env,r,c.baru);if(x==='offline')return J({error:'Server game tidak bisa dihubungi. Pastikan server online.'},503);
  await set('approved');return J({ok:x==='ok'})}
+if(p==='/api/admin/order'){const o=await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(+b.id).first();if(!o)return J({error:'Pesanan tidak ditemukan'},404);
+ if(!['waiting','review'].includes(o.status))return J({error:'Pesanan sudah diproses'},409);
+ if(b.action!=='approve'){await env.DB.prepare("UPDATE orders SET status='rejected' WHERE id=?").bind(o.id).run();return J({ok:1})}
+ const x=await fulfill(env,o);return x.error?J({error:x.error},409):J({ok:x.ok})}
 if(p==='/api/admin/settings'){const q=env.DB.prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v');
- await env.DB.batch([q.bind('auto',b.auto?'1':'0'),q.bind('show',b.show?'1':'0'),q.bind('ann',str(b.ann,500))]);return J({ok:1})}
+ await env.DB.batch([q.bind('auto',b.auto?'1':'0'),q.bind('show',b.show?'1':'0'),q.bind('ann',str(b.ann,500)),q.bind('shop',b.shop?'1':'0'),q.bind('payinfo',str(b.payinfo,300))]);return J({ok:1})}
 if(p==='/api/admin/resync'){const L=(await env.DB.prepare("SELECT id,gamertag FROM reg WHERE status='accepted'").all()).results;let bad=0;
  for(let i=0;i<L.length;i+=15){const c=L.slice(i,i+15),ok=await wl(env,'add',c.map(x=>x.gamertag));if(!ok)bad+=c.length;else await env.DB.prepare(`UPDATE reg SET synced=1 WHERE id IN (${c.map(x=>+x.id).join(',')})`).run()}
  const K=(await env.DB.prepare("SELECT r.gamertag g,k.rank k FROM rk k JOIN reg r ON r.id=k.reg_id WHERE r.status='accepted'").all()).results;
