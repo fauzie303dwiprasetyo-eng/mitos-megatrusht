@@ -1,0 +1,72 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beli Rank — Mitos Megatrush SMP</title><meta name="description" content="Beli atau upgrade rank Mitos Megatrush SMP. Rank permanen, upgrade cukup bayar selisih harga.">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+.hero{padding:40px 0 60px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.hero img{width:100%;max-width:480px;justify-self:center;filter:drop-shadow(0 0 30px #1769c2aa);animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.hero h1{font-size:clamp(20px,3.4vw,32px);margin:0 0 16px;color:var(--gold);text-shadow:4px 4px 0 var(--ink)}
+.hero p{max-width:46ch;margin:0 0 24px}.hero .btn+.btn{margin-left:10px}
+.ann{background:var(--dragon);color:#fff;text-align:center;padding:8px 14px;font-weight:500;border-bottom:3px solid var(--ink)}
+section{padding:50px 0}h2{font-size:18px;color:var(--gold);margin:0 0 24px;text-shadow:3px 3px 0 var(--ink)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.grid h3{font-size:12px;margin:0 0 8px;color:var(--cyan)}.grid p{margin:0}
+.rank{border-top:8px solid var(--c)}.rank h3{color:var(--c)!important;font-size:14px!important}.price{font:700 22px Rubik;margin:6px 0 10px}
+#ranks{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.rank h4{font:11px 'Press Start 2P',monospace;margin:16px 0 8px;color:var(--foam)}.rank .sub{margin:0 0 6px;font-size:13px;opacity:.8}.rank .cmd{list-style:none;padding:0}.rank .cmd li{margin:5px 0}code{background:var(--ink);color:var(--gold);padding:1px 6px;font-size:13px}
+.rank ul{margin:0;padding-left:18px;font-size:14px}
+form{max-width:620px}.row{display:grid;grid-template-columns:130px 1fr;gap:10px}
+#pay p{margin:8px 0}#msg,#gmsg,#smsg{margin-top:16px;padding:14px;border:3px solid var(--ink);display:none;font-weight:500}.ok{background:var(--ok)}.err{background:var(--dragon)}
+footer{border-top:3px solid var(--ink);padding:30px 0;text-align:center;font-size:14px;background:#04122480}
+footer a{margin:0 8px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}}
+
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#04122a 0 16%,#061a33 16% 32%,#082647 32% 48%,#0a2f5c 48% 64%,#0e3d75 64% 80%,#134f92 80%)}
+.sky:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:32px 32px}
+.sky svg{display:block;width:100%;height:auto;image-rendering:pixelated}
+.st{position:absolute;width:3px;height:3px;background:#eaf7ff}
+.cl{position:absolute;left:-30%;opacity:.14;animation:drift linear infinite}
+@keyframes drift{to{transform:translateX(170vw)}}
+.spr{position:absolute;animation:bob 4s ease-in-out infinite}
+.ground{height:60px;margin-top:50px;border-top:3px solid var(--ink);background:linear-gradient(#5dae3a 0 10px,#3f7d29 10px 16px,transparent 16px),repeating-linear-gradient(90deg,#6a4426 0 8px,#7a5230 8px 16px)}
+.box{background:#0a2f5cee}
+@media(max-width:760px){.spr{opacity:.5}}
+</style></head>
+<body>
+<nav><div class="wrap"><span class="px">MITOS MEGATRUSH</span><a href="/">Beranda</a><a href="/#daftar">Daftar</a><a href="/#ganti">Ganti gamertag</a><a href="/beli.html">Beli rank</a></div></nav>
+<main class="wrap">
+<section id="beli"><h2>Beli / upgrade rank</h2><p>Detail benefit dan skills tiap rank ada di <a href="/#rank">halaman utama</a>.</p><div id="shopmsg"></div>
+<form id="sf" class="box" hidden><p style="margin-top:0">Rank permanen, sekali bayar. Upgrade cukup membayar selisih harga dari rank kamu sekarang.</p>
+<label for="sgt">Gamertag (harus sudah terdaftar dan diterima)</label><input id="sgt" required maxlength="20">
+<label for="srank">Rank yang dibeli</label><select id="srank"></select>
+<p style="margin-top:20px"><button class="btn" id="sgo">Buat pesanan</button></p><div id="smsg" role="status"></div></form>
+<div id="pay" class="box" style="margin-top:20px;max-width:620px" hidden></div>
+<div class="box" style="margin-top:20px;max-width:620px"><label for="ccode" style="margin-top:0">Sudah punya kode pesanan? Cek statusnya</label><div class="row" style="grid-template-columns:1fr auto"><input id="ccode" placeholder="MSXXXXXX" maxlength="12"><button class="btn sm blue" id="cchk" type="button">Cek</button></div></div></section>
+</main>
+<div class="ground" aria-hidden="true"></div><footer><div class="wrap"><p class="px" style="font-size:11px;color:var(--gold)">Butuh bantuan?</p><p>Hubungi admin lewat <a href="https://chat.whatsapp.com/LAos34qeo2J5CYxMh88Bkk">Grup WhatsApp</a></p><p>© 2026 Mitos Megatrush SMP · <a href="/">Kembali ke beranda</a></p></div></footer>
+<script>
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+fetch('/api/shop').then(r=>r.json()).then(d=>{if(!d.on){shopmsg.innerHTML='<p>Toko rank sedang ditutup. Hubungi admin untuk membeli rank.</p>';return}sf.hidden=false;srank.innerHTML=d.ranks.map(x=>`<option value="${x.n}">${x.n} (${rp(x.p)})</option>`).join('');const q=new URLSearchParams(location.search).get('rank');if(d.ranks.some(x=>x.n===q))srank.value=q}).catch(()=>{});
+const ST={waiting:'Menunggu pembayaran',review:'Pembayaran sedang dicek admin. Mohon tunggu.',paid:'Lunas. Rank sudah aktif, berlaku saat kamu join atau masuk ulang.',rejected:'Pesanan ditolak admin. Hubungi admin.',expired:'Pesanan kedaluwarsa. Buat pesanan baru.'};
+function showOrder(d){pay.hidden=false;
+ pay.innerHTML=`<h3 class="px" style="font-size:12px;color:var(--gold);margin-top:0">Pesanan ${E(d.code)}</h3><p><b>${E(d.gamertag)}</b>: ${E(d.from||'tanpa rank')} → <b>${E(d.to)}</b></p><p>Transfer tepat sebesar <span class="px" style="color:var(--gold);font-size:15px">${rp(d.amount)}</span> (termasuk kode unik, jangan dibulatkan)</p><p>${E(d.info)}</p><img src="/qris.png" alt="QRIS pembayaran" style="max-width:260px;width:100%;background:#fff;padding:8px" onerror="this.remove()">${d.status==='waiting'?`<label for="sref">Setelah bayar, isi nama pengirim atau 4 digit akhir referensi</label><input id="sref" maxlength="80"><p><button class="btn" id="sdone">Saya sudah bayar</button></p>`:''}<p><b>Status:</b> ${ST[d.status]||E(d.status)}</p><p style="font-size:14px;opacity:.8">Simpan kode pesanan ${E(d.code)} untuk mengecek status.</p><p id="pmsg" class="err" style="display:none;padding:10px;border:3px solid var(--ink)"></p>`;
+ const b=document.getElementById('sdone');
+ if(b)b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/order/confirm',{method:'POST',body:JSON.stringify({code:d.code,ref:document.getElementById('sref').value})}),x=await r.json();if(r.ok)showOrder(x);else{const m=document.getElementById('pmsg');m.textContent=x.error;m.style.display='block';b.disabled=false}}catch{b.disabled=false}};
+ pay.scrollIntoView({block:'nearest'})}
+sf.onsubmit=async e=>{e.preventDefault();sgo.disabled=true;smsg.style.display='none';
+ try{const r=await fetch('/api/order',{method:'POST',body:JSON.stringify({gamertag:sgt.value,rank:srank.value})}),d=await r.json();
+ if(r.ok)showOrder(d);else{smsg.className='err';smsg.textContent=d.error;smsg.style.display='block'}}
+ catch{smsg.className='err';smsg.textContent='Koneksi gagal. Coba lagi.';smsg.style.display='block'}sgo.disabled=false};
+cchk.onclick=async()=>{try{const r=await fetch('/api/order?code='+encodeURIComponent(ccode.value.trim())),d=await r.json();if(r.ok)showOrder(d);else{smsg.className='err';smsg.textContent=d.error;smsg.style.display='block'}}catch{}};
+</script>
+<script>
+const P={r:'#d9303b',d:'#8f1d26',g:'#f2b83b',G:'#ffe28a',o:'#a8761a',w:'#eaf7ff',k:'#020c1a',b:'#1769c2',c:'#5cc8f5'};
+const S=r=>{const w=r[0].length;let s=`<svg viewBox="0 0 ${w} ${r.length}" shape-rendering="crispEdges" aria-hidden="true">`;r.forEach((l,y)=>{for(let x=0;x<w;x++)if(P[l[x]])s+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${P[l[x]]}"/>`});return s+'</svg>'};
+const CL=['....wwww......','..wwwwwwww.ww.','.wwwwwwwwwwwww','wwwwwwwwwwwwww'];
+const DR=['..d......d..','.drr....rrd.','.rrrrrrrrrr.','rrrwkrrwkrrr','rrrrrrrrrrrr','.rrgrkkrgrr.','..rrrrrrrr..','...gggggg...','..gg.rr.gg..'];
+const SL=['...bbbb...','..bccbbb..','.bccbbbbb.','.bbbbbbbb.','bbwkbbwkbb','bbbbbbbbbb','bbbbkkbbbb','.bbbbbbbb.'];
+const OR=['..oooo..','.oGGggo.','oGgggggo','oggbbggo','oggbbggo','ogggggoo','.ogggoo.','..oooo..'];
+let h='';for(let i=0;i<38;i++)h+=`<i class="st" style="left:${(i*37+11)%100}%;top:${(i*53+7)%46}%;opacity:${.3+(i%4)*.18}"></i>`;
+[[8,180,120,0],[24,120,160,-70],[40,150,140,-30]].forEach(c=>h+=`<div class="cl" style="top:${c[0]}%;width:${c[1]}px;animation-duration:${c[2]}s;animation-delay:${c[3]}s">${S(CL)}</div>`);
+[[DR,4,62,96,0],[SL,88,72,80,-1.5],[OR,90,24,56,-3],[OR,7,30,40,-2]].forEach(s=>h+=`<div class="spr" style="left:${s[1]}%;top:${s[2]}%;width:${s[3]}px;animation-delay:${s[4]}s">${S(s[0])}</div>`);
+const sky=document.createElement('div');sky.className='sky';sky.setAttribute('aria-hidden','true');sky.innerHTML=h;document.body.prepend(sky);
+</script></body></html>
